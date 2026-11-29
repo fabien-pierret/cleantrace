@@ -8,6 +8,10 @@ workers_dev = true
 pattern = "trace.wallstreetdebug.com"
 custom_domain = true
 
+[[kv_namespaces]]
+binding = "ALPHA_TELEMETRY"
+id = "bfbd779bcd884c1387581803f7241801"
+
 [observability]
 enabled = true
 

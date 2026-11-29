@@ -881,7 +881,7 @@ function renderLandingHtml(stripeUrl) {
         <a href="#architecture">Architecture</a>
         <a href="#pricing">Pricing</a>
         <a href="/validation-48h">48h plan</a>
-        <a class="btn-primary" href="${stripeUrl}" rel="noopener noreferrer">Activate shield</a>
+        <a class="btn-primary" href="/go/buy?plan=nav" data-checkout="${stripeUrl}" rel="noopener noreferrer">Activate shield</a>
       </nav>
     </div>
   </header>
@@ -1062,7 +1062,7 @@ $ cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json
                 <li>1-click 24h Proof Pack (PDF + JSON)</li>
               </ul>
             </div>
-            <a class="btn-outline" href="${stripeUrl}" rel="noopener noreferrer">Start Startup Shield</a>
+            <a class="btn-outline" href="/go/buy?plan=starter" data-checkout="${stripeUrl}" rel="noopener noreferrer">Start Startup Shield</a>
           </div>
 
           <div class="plan plan-featured">
@@ -1078,7 +1078,7 @@ $ cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json
                 <li>Priority Trust &amp; Safety appeal review</li>
               </ul>
             </div>
-            <a class="btn-primary" href="${stripeUrl}" rel="noopener noreferrer">Start Scaleup Continuity</a>
+            <a class="btn-primary" href="/go/buy?plan=scaleup" data-checkout="${stripeUrl}" rel="noopener noreferrer">Start Scaleup Continuity</a>
           </div>
 
           <div class="plan plan-emergency">
@@ -1094,7 +1094,7 @@ $ cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json
                 <li>Offline verifier package for provider review</li>
               </ul>
             </div>
-            <a class="btn-outline" href="${stripeUrl}" rel="noopener noreferrer">Get Emergency 24h Pack</a>
+            <a class="btn-outline" href="/go/buy?plan=emergency" data-checkout="${stripeUrl}" rel="noopener noreferrer">Get Emergency 24h Pack</a>
           </div>
         </div>
       </div>
@@ -1105,10 +1105,11 @@ $ cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json
     <div class="container footer-inner">
       <div>CleanTrace &copy; 2026. Built for verifiable, Zero-PII LLM governance.</div>
       <div class="footer-links">
+        <a href="https://github.com/fabien-pierret/cleantrace" rel="noopener noreferrer">GitHub (MIT)</a>
         <a href="/llms.txt">/llms.txt</a>
         <a href="/api/health">/api/health</a>
         <a href="/validation-48h">/validation-48h</a>
-        <a href="${stripeUrl}" rel="noopener noreferrer">Checkout</a>
+        <a href="/go/buy?plan=footer" data-checkout="${stripeUrl}" rel="noopener noreferrer">Checkout</a>
       </div>
     </div>
   </footer>
@@ -1249,6 +1250,122 @@ function renderValidationPlanHtml(stripeUrl) {
 }
 
 // ---------------------------------------------------------------------------
+// Zero-PII Funnel Telemetry (Cloudflare KV Free Tier — $0.00)
+// ---------------------------------------------------------------------------
+
+const TELEMETRY_PROJECT = "cleantrace";
+
+function extractReferrerHost(request) {
+  try {
+    const ref = request.headers.get("referer") || request.headers.get("referrer") || "";
+    if (!ref) return "direct";
+    const h = new URL(ref).hostname.toLowerCase().replace(/^www\./, "");
+    if (!h || h === "trace.wallstreetdebug.com") return "internal";
+    return h.slice(0, 64);
+  } catch {
+    return "direct";
+  }
+}
+
+function isAutomatedChecker(request) {
+  const ua = (request.headers.get("user-agent") || "").toLowerCase();
+  return (
+    ua.includes("cleantrace-verifier") ||
+    ua.includes("uptimerobot") ||
+    ua.includes("pingdom") ||
+    ua.includes("healthcheck")
+  );
+}
+
+async function recordTelemetryEvent(env, eventType, extraKey, request) {
+  if (!env || !env.ALPHA_TELEMETRY) return;
+  if (isAutomatedChecker(request)) return;
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const key = `metrics:${TELEMETRY_PROJECT}:${today}`;
+    const raw = await env.ALPHA_TELEMETRY.get(key);
+    const data = raw
+      ? JSON.parse(raw)
+      : {
+          date: today,
+          project: TELEMETRY_PROJECT,
+          page_views: 0,
+          llms_txt_fetches: 0,
+          analyze_runs: 0,
+          stripe_clicks: 0,
+          plans: {},
+          referrers: {},
+        };
+
+    if (eventType === "page_view") {
+      data.page_views = (data.page_views || 0) + 1;
+      const refHost = extractReferrerHost(request);
+      if (refHost !== "internal") {
+        data.referrers[refHost] = (data.referrers[refHost] || 0) + 1;
+      }
+    } else if (eventType === "llms_txt") {
+      data.llms_txt_fetches = (data.llms_txt_fetches || 0) + 1;
+    } else if (eventType === "analyze") {
+      data.analyze_runs = (data.analyze_runs || 0) + 1;
+    } else if (eventType === "stripe_click") {
+      data.stripe_clicks = (data.stripe_clicks || 0) + 1;
+      const plan = String(extraKey || "default").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24) || "default";
+      data.plans[plan] = (data.plans[plan] || 0) + 1;
+    }
+
+    await env.ALPHA_TELEMETRY.put(key, JSON.stringify(data), { expirationTtl: 60 * 60 * 24 * 45 });
+  } catch {
+    // Non-blocking: telemetry must never impact user latency or uptime
+  }
+}
+
+async function readTelemetrySummary(env, days = 7) {
+  const summary = {
+    project: TELEMETRY_PROJECT,
+    window_days: days,
+    totals: {
+      page_views: 0,
+      llms_txt_fetches: 0,
+      analyze_runs: 0,
+      stripe_clicks: 0,
+    },
+    plans: {},
+    referrers: {},
+    daily: [],
+  };
+  if (!env || !env.ALPHA_TELEMETRY) return summary;
+  const now = new Date();
+  for (let i = 0; i < days; i += 1) {
+    const d = new Date(now.getTime() - i * 86400 * 1000).toISOString().slice(0, 10);
+    const raw = await env.ALPHA_TELEMETRY.get(`metrics:${TELEMETRY_PROJECT}:${d}`);
+    if (!raw) continue;
+    try {
+      const row = JSON.parse(raw);
+      summary.daily.push(row);
+      summary.totals.page_views += Number(row.page_views || 0);
+      summary.totals.llms_txt_fetches += Number(row.llms_txt_fetches || 0);
+      summary.totals.analyze_runs += Number(row.analyze_runs || 0);
+      summary.totals.stripe_clicks += Number(row.stripe_clicks || 0);
+      for (const [k, v] of Object.entries(row.plans || {})) {
+        summary.plans[k] = (summary.plans[k] || 0) + Number(v || 0);
+      }
+      for (const [k, v] of Object.entries(row.referrers || {})) {
+        summary.referrers[k] = (summary.referrers[k] || 0) + Number(v || 0);
+      }
+    } catch {
+      // Ignore malformed row
+    }
+  }
+  return summary;
+}
+
+function scheduleBg(ctx, promise) {
+  if (ctx && typeof ctx.waitUntil === "function") {
+    ctx.waitUntil(promise);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Cloudflare Worker Fetch Entrypoint
 // ---------------------------------------------------------------------------
 
@@ -1289,7 +1406,34 @@ export default {
       });
     }
 
+    if (request.method === "GET" && url.pathname === "/go/buy") {
+      const plan = url.searchParams.get("plan") || "default";
+      scheduleBg(_ctx, recordTelemetryEvent(env, "stripe_click", plan, request));
+      return new Response(null, {
+        status: 302,
+        headers: {
+          ...SECURITY_HEADERS,
+          Location: stripeUrl,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
+    if (request.method === "GET" && url.pathname === "/api/metrics") {
+      const days = Math.min(30, Math.max(1, Number(url.searchParams.get("days") || 7)));
+      const summary = await readTelemetrySummary(env, days);
+      return new Response(JSON.stringify(summary), {
+        status: 200,
+        headers: {
+          ...SECURITY_HEADERS,
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
     if (request.method === "GET" && url.pathname === "/llms.txt") {
+      scheduleBg(_ctx, recordTelemetryEvent(env, "llms_txt", null, request));
       return new Response(renderLlmsTxt(stripeUrl), {
         status: 200,
         headers: {
@@ -1305,8 +1449,9 @@ export default {
         JSON.stringify({
           status: "ok",
           service: "cleantrace-edge",
-          version: "0.1.0",
+          version: "0.1.1",
           zero_pii_mode: true,
+          telemetry_enabled: Boolean(env && env.ALPHA_TELEMETRY),
         }),
         {
           status: 200,
@@ -1329,6 +1474,7 @@ export default {
           });
         }
         const report = await analyzeTrafficOnEdge(records);
+        scheduleBg(_ctx, recordTelemetryEvent(env, "analyze", null, request));
         return new Response(JSON.stringify(report), {
           status: 200,
           headers: {
@@ -1357,6 +1503,7 @@ export default {
     }
 
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+      scheduleBg(_ctx, recordTelemetryEvent(env, "page_view", null, request));
       return new Response(renderLandingHtml(stripeUrl), {
         status: 200,
         headers: {

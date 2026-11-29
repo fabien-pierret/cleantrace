@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cleantrace"
+version = "0.1.0"
+description = "Zero-PII Merkle Attestation Proxy, Anti-Distillation False-Positive Shield & 24h Trust & Safety Proof Pack Generator for OpenAI, Anthropic, and Gemini APIs."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.10.0",
+    "httpx>=0.27.0",
+    "cryptography>=42.0.0",
+    "pydantic>=2.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+cleantrace = "cleantrace.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

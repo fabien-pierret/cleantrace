@@ -1,0 +1,24 @@
+name = "cleantrace-landing"
+main = "src/index.js"
+compatibility_date = "2026-11-29"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[[routes]]
+pattern = "trace.wallstreetdebug.com"
+custom_domain = true
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.05
+
+[vars]
+APP_ENV = "production"
+STRIPE_CHECKOUT_URL = "https://buy.stripe.com/00w00j4Mu3hn2Gk5pk5c401"

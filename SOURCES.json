@@ -1,0 +1,78 @@
+{
+  "slug": "cleantrace-llm-antiban-attestation",
+  "source_urls": [
+    "https://news.ycombinator.com/item?id=50630809",
+    "https://twitter.com/complex_maths/status/2126864616538165581"
+  ],
+  "primary_sources_verified": {
+    "verified_at": "2026-11-29T17:46:28+00:00",
+    "hacker_news_50630809": {
+      "url": "https://news.ycombinator.com/item?id=50630809",
+      "author": "weli",
+      "title": "Ask HN: Anthropic is accusing my company of distilling. How can I prove I'm not?",
+      "score": 478,
+      "comments": 364,
+      "verified_status": "VERIFIED_LIVE",
+      "key_facts": [
+        "Founder received an automated 24h ultimatum accusing their company of API distillation.",
+        "Suspected trigger: automated regression benchmarks run whenever AI settings change.",
+        "Core dilemma: proving non-distillation within 24 hours without violating end-user privacy/PII."
+      ]
+    },
+    "twitter_complex_maths_2126864616538165581": {
+      "url": "https://twitter.com/complex_maths/status/2126864616538165581",
+      "author": "@complex_maths",
+      "created_at": "2026-11-29T02:23:34+00:00",
+      "views": 552350,
+      "likes": 7150,
+      "retweets": 480,
+      "replies": 229,
+      "verified_status": "VERIFIED_LIVE",
+      "key_facts": [
+        "Viral post highlighting catastrophic blast-radius risk of automated Gemini / Google account bans.",
+        "Calls for limiting blast radius, clearer ToS boundaries, and reducing false positives in automated detection."
+      ]
+    }
+  },
+  "empirical_proof": {
+    "verified_at": "2026-11-29T15:34:40+00:00",
+    "verdict": "VERIFIED",
+    "checks_run": [
+      "hn_llm_antiban_pulse",
+      "google_colab_ephemeral_run"
+    ],
+    "metrics": [
+      {
+        "label": "Discussions HN (distillation / bans Anthropic)",
+        "value": "4 threads (pic 514 pts)",
+        "source": "HN Algolia API (live)"
+      },
+      {
+        "label": "Passerelles/Proxies LLM actives (>20★)",
+        "value": "238 repos (0 dédié preuve anti-distillation)",
+        "source": "GitHub Search API (live)"
+      },
+      {
+        "label": "Appels à projets IA conformité ouverts",
+        "value": "352 opportunités",
+        "source": "Grants.gov API v1"
+      },
+      {
+        "label": "Simulation Monte Carlo Colab (10k runs / 30j)",
+        "value": "P(1er €)=99.5% · MRR médian=863 $",
+        "source": "Google Colab (6f8769bd05e3)"
+      }
+    ],
+    "colab": {
+      "colab_host": "6f8769bd05e3",
+      "python": "3.13.18",
+      "simulations": 10000,
+      "prob_first_euro_30d": 0.9945,
+      "median_mrr_day30_usd": 862.91,
+      "p90_mrr_day30_usd": 2006.17,
+      "status": "ok",
+      "accelerator": "cpu"
+    },
+    "summary_fr": "Discussions HN (distillation / bans Anthropic): 4 threads (pic 514 pts) · Passerelles/Proxies LLM actives (>20★): 238 repos (0 dédié preuve anti-distillation) · Appels à projets IA conformité ouverts: 352 opportunités · Simulation Monte Carlo Colab (10k runs / 30j): P(1er €)=99.5% · MRR médian=863 $"
+  }
+}

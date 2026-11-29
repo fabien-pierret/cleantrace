@@ -763,6 +763,10 @@ const ctx = {{ waitUntil() {{}} }};
 const home = await worker.fetch(new Request("https://cleantrace.example/"), env, ctx);
 const homeHtml = await home.text();
 
+const homeHead = await worker.fetch(new Request("https://cleantrace.example/", {{ method: "HEAD" }}), env, ctx);
+const appJs = await worker.fetch(new Request("https://cleantrace.example/app.js"), env, ctx);
+const appJsTxt = await appJs.text();
+
 const llms = await worker.fetch(new Request("https://cleantrace.example/llms.txt"), env, ctx);
 const llmsTxt = await llms.text();
 
@@ -806,8 +810,13 @@ const notFound = await worker.fetch(new Request("https://cleantrace.example/nope
 
 console.log(JSON.stringify({{
   homeStatus: home.status,
+  homeHeadStatus: homeHead.status,
+  appJsStatus: appJs.status,
+  appJsHasAudit: appJsTxt.includes("/api/analyze"),
+  homeNoInlineScript: !homeHtml.includes("<script>") && homeHtml.includes('<script src="/app.js"'),
+  homeNoPublic48hLink: !homeHtml.includes("/validation-48h"),
   homeHasStripe: homeHtml.includes({json.dumps(STRIPE_URL)}),
-  homeHasPrices: homeHtml.includes("$79") && homeHtml.includes("$249") && homeHtml.includes("$199"),
+  homeHasPrices: homeHtml.includes("$0") && homeHtml.includes("$29") && homeHtml.includes("$199"),
   homeHasSources: homeHtml.includes("50630809") && homeHtml.includes("2126864616538165581"),
   llmsStatus: llms.status,
   llmsHasStripe: llmsTxt.includes({json.dumps(STRIPE_URL)}),
@@ -832,6 +841,11 @@ console.log(JSON.stringify({{
     res = json.loads(result_line)
 
     assert res["homeStatus"] == 200
+    assert res["homeHeadStatus"] == 200
+    assert res["appJsStatus"] == 200
+    assert res["appJsHasAudit"] is True
+    assert res["homeNoInlineScript"] is True
+    assert res["homeNoPublic48hLink"] is True
     assert res["homeHasStripe"] is True
     assert res["homeHasPrices"] is True
     assert res["homeHasSources"] is True

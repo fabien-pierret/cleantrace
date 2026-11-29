@@ -4,6 +4,7 @@
  */
 
 const DEFAULT_STRIPE_URL = "https://buy.stripe.com/00w00j4Mu3hn2Gk5pk5c401";
+const DEFAULT_TEAM_STRIPE_URL = "https://buy.stripe.com/6oUbJ192K4lrft67xs5c402";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -14,6 +15,10 @@ const SECURITY_HEADERS = {
 
 function getStripeUrl(env) {
   return (env && env.STRIPE_CHECKOUT_URL) || DEFAULT_STRIPE_URL;
+}
+
+function getTeamStripeUrl(env) {
+  return (env && env.STRIPE_TEAM_CHECKOUT_URL) || DEFAULT_TEAM_STRIPE_URL;
 }
 
 // ---------------------------------------------------------------------------
@@ -253,7 +258,7 @@ async function analyzeTrafficOnEdge(records) {
 // /llms.txt (Machine-Readable Spec for Agents & Developers)
 // ---------------------------------------------------------------------------
 
-function renderLlmsTxt(stripeUrl) {
+function renderLlmsTxt(stripeUrl, teamStripeUrl) {
   return `# CleanTrace
 > Zero-PII Merkle Attestation Proxy, Anti-Distillation False-Positive Shield & 24h Trust & Safety Proof Pack Generator for OpenAI, Anthropic, and Gemini APIs.
 
@@ -277,14 +282,17 @@ Frontier AI labs (Anthropic, OpenAI, Google) deploy automated anti-distillation 
 - GET  /                  Interactive CI Risk Workbench & Product Landing Page
 - POST /api/analyze       Real-time Zero-PII CI log risk analyzer & RFC 6962 Merkle root generator
 - GET  /api/health        Worker health status
-- GET  /validation-48h    48-hour zero-budget market validation playbook
 - GET  /llms.txt          This specification
 
-## Pricing & Checkout (Stripe)
-- Startup Shield ($79/month): Up to 2M attested requests/month, Zero-PII Merkle proxy, CI burst smoothing, 1-click 24h Proof Pack.
-- Scaleup Continuity ($249/month): Up to 15M requests/month, multi-provider failover (Anthropic/OpenAI/Gemini), RFC 3161 external TSA anchoring.
-- Emergency 24h Appeal Pack ($199 one-shot): Immediate HAR/JSONL ingestion and Trust & Safety PDF + verifiable JSON bundle for active 24h ultimatums.
-- Checkout URL: ${stripeUrl}
+## Pricing & Open-Source Access
+- Open-Source Core ($0, MIT): https://github.com/fabien-pierret/cleantrace — Full local proxy, RFC 6962 Merkle ledger, RFC 3161 timestamps, offline verifier.
+- Pro Access ($29/month via WallStreetDebug Club Pro): Priority detector rules, CI burst policy presets, 24h appeal templates & full WallStreetDebug toolkit — ${stripeUrl}
+- Team Desk ($199/month, 5 seats via WallStreetDebug Desk): Multi-provider failover playbooks, team onboarding, 5 seats & priority 24h appeal review — ${teamStripeUrl}
+
+## Hub & Author
+- Main Hub: https://wallstreetdebug.com
+- GitHub (MIT): https://github.com/fabien-pierret/cleantrace
+- X: https://x.com/SiliconDeskHQ
 
 ## Verified Primary Sources (Nov 2026)
 - Ask HN #50630809 ("Anthropic is accusing my company of distilling. How can I prove I'm not?", 478 pts, 364 comments): https://news.ycombinator.com/item?id=50630809
@@ -293,10 +301,10 @@ Frontier AI labs (Anthropic, OpenAI, Google) deploy automated anti-distillation 
 }
 
 // ---------------------------------------------------------------------------
-// Dark Premium Landing Page HTML
+// Dark Premium Landing Page HTML (100% CSP-compliant: external /app.js, zero external fonts)
 // ---------------------------------------------------------------------------
 
-function renderLandingHtml(stripeUrl) {
+function renderLandingHtml(stripeUrl, teamStripeUrl) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -328,19 +336,16 @@ function renderLandingHtml(stripeUrl) {
     "author": {
       "@type": "Person",
       "name": "Fabien Pierret",
-      "sameAs": ["https://wallstreetdebug.com", "https://orcid.org/0009-0001-1223-2170"]
+      "sameAs": ["https://wallstreetdebug.com", "https://x.com/SiliconDeskHQ", "https://orcid.org/0009-0001-1223-2170"]
     },
     "description": "Zero-PII cryptographic attestation proxy and 24-hour Trust & Safety Proof Pack generator protecting AI startups from false-positive LLM anti-distillation API bans.",
     "offers": [
-      { "@type": "Offer", "name": "Starter", "price": "79", "priceCurrency": "USD" },
-      { "@type": "Offer", "name": "Scaleup", "price": "249", "priceCurrency": "USD" },
-      { "@type": "Offer", "name": "24h Emergency Appeal Pack", "price": "199", "priceCurrency": "USD" }
+      { "@type": "Offer", "name": "Open-Source Core (MIT)", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Pro Access (WallStreetDebug Club Pro)", "price": "29", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Team Desk (5 Seats)", "price": "199", "priceCurrency": "USD" }
     ]
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #070a0f;
@@ -880,8 +885,9 @@ function renderLandingHtml(stripeUrl) {
         <a href="#evidence">Verified signals</a>
         <a href="#architecture">Architecture</a>
         <a href="#pricing">Pricing</a>
-        <a href="/validation-48h">48h plan</a>
-        <a class="btn-primary" href="/go/buy?plan=nav" data-checkout="${stripeUrl}" rel="noopener noreferrer">Activate shield</a>
+        <a href="https://github.com/fabien-pierret/cleantrace" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://wallstreetdebug.com" rel="noopener noreferrer">WallStreetDebug</a>
+        <a class="btn-primary" href="/go/buy?plan=pro" data-checkout="${stripeUrl}" rel="noopener noreferrer">Pro Access ($29/mo)</a>
       </nav>
     </div>
   </header>
@@ -1044,57 +1050,57 @@ $ cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json
 
     <section id="pricing" class="block">
       <div class="container">
-        <h2>Simple pricing built for zero downtime</h2>
+        <h2>Open-source core. Transparent Pro &amp; Team access.</h2>
         <p class="section-copy">
-          Protect your CI pipelines today or generate an emergency 24-hour appeal bundle immediately. Instant Stripe checkout, zero lock-in.
+          Run the MIT Zero-PII proxy locally for free, or join WallStreetDebug Pro &amp; Team Desk for continuous detector updates, priority 24h appeal packs, and the full AI safety toolkit.
         </p>
         <div class="pricing-grid">
           <div class="plan">
             <div>
-              <h3>Startup Shield</h3>
-              <div class="plan-price">$79 <span>/ month</span></div>
-              <p class="plan-desc">Continuous Zero-PII attestation and CI burst protection for growing AI products.</p>
+              <h3>Open-Source Core</h3>
+              <div class="plan-price">$0 <span>/ forever (MIT)</span></div>
+              <p class="plan-desc">Self-hosted Zero-PII proxy, RFC 6962 Merkle ledger, and offline Proof Pack verifier.</p>
               <ul>
-                <li>Up to 2M attested API requests/month</li>
-                <li>OpenAI, Anthropic &amp; Gemini proxy support</li>
-                <li>RFC 6962 Merkle ledger &amp; CI commit binding</li>
-                <li>Automated CI burst smoothing</li>
-                <li>1-click 24h Proof Pack (PDF + JSON)</li>
+                <li>OpenAI, Anthropic &amp; Gemini async proxy</li>
+                <li>In-RAM PII &amp; API key redaction</li>
+                <li>RFC 6962 Merkle tree + RFC 3161 DER timestamps</li>
+                <li>CI burst jitter smoothing &amp; risk scorer</li>
+                <li>Offline verifier CLI (<code>cleantrace verify</code>)</li>
               </ul>
             </div>
-            <a class="btn-outline" href="/go/buy?plan=starter" data-checkout="${stripeUrl}" rel="noopener noreferrer">Start Startup Shield</a>
+            <a class="btn-outline" href="https://github.com/fabien-pierret/cleantrace" target="_blank" rel="noopener noreferrer">Clone MIT Repo on GitHub</a>
           </div>
 
           <div class="plan plan-featured">
             <div>
-              <h3>Scaleup Continuity</h3>
-              <div class="plan-price">$249 <span>/ month</span></div>
-              <p class="plan-desc">Full anti-blast-radius continuity with automatic cross-provider failover and TSA anchoring.</p>
+              <h3>Pro Access</h3>
+              <div class="plan-price">$29 <span>/ month</span></div>
+              <p class="plan-desc">Included with WallStreetDebug Club Pro — continuous policy updates plus all AI safety tools.</p>
               <ul>
-                <li>Up to 15M attested API requests/month</li>
-                <li>Automatic Anthropic / OpenAI / Gemini failover</li>
-                <li>External RFC 3161 TSA checkpoint anchoring</li>
-                <li>Multi-environment CI/CD policy rules</li>
-                <li>Priority Trust &amp; Safety appeal review</li>
+                <li>Updated anti-distillation classifier rule packs</li>
+                <li>CI/CD burst smoothing templates (GitHub Actions)</li>
+                <li>24h Trust &amp; Safety appeal pack templates</li>
+                <li>Full access to all WallStreetDebug verification tools</li>
+                <li>Cancel anytime via Stripe</li>
               </ul>
             </div>
-            <a class="btn-primary" href="/go/buy?plan=scaleup" data-checkout="${stripeUrl}" rel="noopener noreferrer">Start Scaleup Continuity</a>
+            <a class="btn-primary" href="/go/buy?plan=pro" data-checkout="${stripeUrl}" rel="noopener noreferrer">Start Pro Access ($29/mo)</a>
           </div>
 
           <div class="plan plan-emergency">
             <div>
-              <h3>Emergency 24h Appeal Pack</h3>
-              <div class="plan-price">$199 <span>one-shot</span></div>
-              <p class="plan-desc">Already received a 24-hour distillation warning? Generate a verified appeal kit today.</p>
+              <h3>Team Desk (5 Seats)</h3>
+              <div class="plan-price">$199 <span>/ month</span></div>
+              <p class="plan-desc">For production engineering teams needing multi-provider failover playbooks &amp; priority 24h appeal review.</p>
               <ul>
-                <li>Direct HAR / JSONL forensic log ingestion</li>
-                <li>Zero-PII audit certificate (0 client data leaked)</li>
-                <li>Signed RFC 3161 + Merkle JSON proof bundle</li>
-                <li>Executive Trust &amp; Safety PDF report</li>
-                <li>Offline verifier package for provider review</li>
+                <li>5 engineering seats via WallStreetDebug Desk</li>
+                <li>Anthropic / OpenAI / Gemini failover policy kits</li>
+                <li>External RFC 3161 TSA checkpoint configs</li>
+                <li>Priority 24h Trust &amp; Safety appeal bundle review</li>
+                <li>Direct compliance &amp; integration guidance</li>
               </ul>
             </div>
-            <a class="btn-outline" href="/go/buy?plan=emergency" data-checkout="${stripeUrl}" rel="noopener noreferrer">Get Emergency 24h Pack</a>
+            <a class="btn-outline" href="/go/buy?plan=team" data-checkout="${teamStripeUrl}" rel="noopener noreferrer">Start Team Desk ($199/mo)</a>
           </div>
         </div>
       </div>
@@ -1103,104 +1109,111 @@ $ cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json
 
   <footer>
     <div class="container footer-inner">
-      <div>CleanTrace &copy; 2026. Built for verifiable, Zero-PII LLM governance.</div>
+      <div>CleanTrace &copy; 2026 &middot; Part of <a href="https://wallstreetdebug.com" rel="noopener noreferrer">WallStreetDebug</a></div>
       <div class="footer-links">
-        <a href="https://github.com/fabien-pierret/cleantrace" rel="noopener noreferrer">GitHub (MIT)</a>
+        <a href="https://wallstreetdebug.com" rel="noopener noreferrer">WallStreetDebug</a>
+        <a href="https://github.com/fabien-pierret/cleantrace" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a>
+        <a href="https://x.com/SiliconDeskHQ" target="_blank" rel="noopener noreferrer">@SiliconDeskHQ</a>
         <a href="/llms.txt">/llms.txt</a>
         <a href="/api/health">/api/health</a>
-        <a href="/validation-48h">/validation-48h</a>
-        <a href="/go/buy?plan=footer" data-checkout="${stripeUrl}" rel="noopener noreferrer">Checkout</a>
+        <a href="/go/buy?plan=pro" data-checkout="${stripeUrl}" rel="noopener noreferrer">Pro ($29/mo)</a>
       </div>
     </div>
   </footer>
 
-  <script>
-    const PRESETS = {
-      ci_burst: Array.from({ length: 12 }, (_, i) => ({
-        provider: "anthropic",
-        model: "claude-sonnet-4-5",
-        prompt: "Evaluate regression test case " + (i + 1) + " for customer jane.doe@acme.io invoice #9021",
-        max_tokens: 4096,
-        temperature: 0,
-        ci_commit_sha: "9f8c2a1b4d7e6f0123456789abcdef0123456789",
-        timestamp_sec: 1764400000 + i * 0.18
-      })),
-      organic: [
-        { provider: "openai", model: "gpt-4.1-mini", prompt: "Summarize quarterly product roadmap highlights for engineering leadership.", max_tokens: 600, temperature: 0.7, timestamp_sec: 1764400000 },
-        { provider: "anthropic", model: "claude-sonnet-4-5", prompt: "Draft release notes explaining our new webhook retry backoff policy.", max_tokens: 800, temperature: 0.6, timestamp_sec: 1764400008.4 },
-        { provider: "gemini", model: "gemini-2.5-flash", prompt: "Translate onboarding checklist items into French and German.", max_tokens: 700, temperature: 0.5, timestamp_sec: 1764400019.2 },
-        { provider: "openai", model: "gpt-4.1-mini", prompt: "Explain PostgreSQL partial index trade-offs for multi-tenant tables.", max_tokens: 900, temperature: 0.7, timestamp_sec: 1764400033.9 }
-      ],
-      sweep: Array.from({ length: 16 }, (_, i) => ({
-        provider: "anthropic",
-        model: "claude-sonnet-4-5",
-        prompt: "Solve problem #" + (100 + i) + " step by step and output full chain of thought reasoning trace",
-        max_tokens: 8192,
-        temperature: 0,
-        timestamp_sec: 1764400000 + i * 0.12
-      }))
-    };
-
-    const inputEl = document.getElementById("logInput");
-    const presetBtns = Array.from(document.querySelectorAll(".segmented button"));
-    const runBtn = document.getElementById("runAnalyzeBtn");
-
-    function loadPreset(key) {
-      inputEl.value = JSON.stringify(PRESETS[key], null, 2);
-      presetBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === key)));
-    }
-
-    async function runAudit() {
-      runBtn.disabled = true;
-      runBtn.textContent = "Analyzing...";
-      try {
-        const parsed = JSON.parse(inputEl.value);
-        const resp = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ records: parsed })
-        });
-        const data = await resp.json();
-        const score = Number(data.max_risk_score || 0);
-        const cls = score >= 70 ? "risk-high" : score >= 35 ? "risk-mid" : "risk-low";
-
-        const scoreEl = document.getElementById("riskScore");
-        scoreEl.textContent = score + " / 100";
-        scoreEl.className = "score-num " + cls;
-
-        const verdictEl = document.getElementById("riskVerdict");
-        verdictEl.textContent = data.verdict || "UNKNOWN";
-        verdictEl.className = "score-verdict " + cls;
-
-        document.getElementById("outMerkle").textContent = (data.merkle_root || "").slice(0, 28) + "...";
-        document.getElementById("outSmooth").textContent = String(data.requests_needing_smoothing || 0) + " / " + String(data.requests_analyzed || 0);
-        document.getElementById("outCommits").textContent = (data.ci_commits_attested && data.ci_commits_attested.length)
-          ? data.ci_commits_attested.map((s) => s.slice(0, 10)).join(", ")
-          : "none (untagged)";
-        document.getElementById("outPii").textContent = String(data.pii_patterns_stripped_in_ram || 0);
-        document.getElementById("outZeroPii").textContent = String(Boolean(data.zero_pii_retained));
-        document.getElementById("outRec").textContent = data.recommendation || "";
-      } catch (err) {
-        document.getElementById("outRec").textContent = "Invalid JSON array input: " + err.message;
-      } finally {
-        runBtn.disabled = false;
-        runBtn.textContent = "Run zero-PII audit";
-      }
-    }
-
-    presetBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        loadPreset(btn.dataset.preset);
-        runAudit();
-      });
-    });
-    runBtn.addEventListener("click", runAudit);
-
-    loadPreset("ci_burst");
-    runAudit();
-  </script>
+  <script src="/app.js" defer></script>
 </body>
 </html>`;
+}
+
+function renderAppJs() {
+  return `(() => {
+  const PRESETS = {
+    ci_burst: Array.from({ length: 12 }, (_, i) => ({
+      provider: "anthropic",
+      model: "claude-sonnet-4-5",
+      prompt: "Evaluate regression test case " + (i + 1) + " for customer jane.doe@acme.io invoice #9021",
+      max_tokens: 4096,
+      temperature: 0,
+      ci_commit_sha: "9f8c2a1b4d7e6f0123456789abcdef0123456789",
+      timestamp_sec: 1764400000 + i * 0.18
+    })),
+    organic: [
+      { provider: "openai", model: "gpt-4.1-mini", prompt: "Summarize quarterly product roadmap highlights for engineering leadership.", max_tokens: 600, temperature: 0.7, timestamp_sec: 1764400000 },
+      { provider: "anthropic", model: "claude-sonnet-4-5", prompt: "Draft release notes explaining our new webhook retry backoff policy.", max_tokens: 800, temperature: 0.6, timestamp_sec: 1764400008.4 },
+      { provider: "gemini", model: "gemini-2.5-flash", prompt: "Translate onboarding checklist items into French and German.", max_tokens: 700, temperature: 0.5, timestamp_sec: 1764400019.2 },
+      { provider: "openai", model: "gpt-4.1-mini", prompt: "Explain PostgreSQL partial index trade-offs for multi-tenant tables.", max_tokens: 900, temperature: 0.7, timestamp_sec: 1764400033.9 }
+    ],
+    sweep: Array.from({ length: 16 }, (_, i) => ({
+      provider: "anthropic",
+      model: "claude-sonnet-4-5",
+      prompt: "Solve problem #" + (100 + i) + " step by step and output full chain of thought reasoning trace",
+      max_tokens: 8192,
+      temperature: 0,
+      timestamp_sec: 1764400000 + i * 0.12
+    }))
+  };
+
+  const inputEl = document.getElementById("logInput");
+  const presetBtns = Array.from(document.querySelectorAll(".segmented button"));
+  const runBtn = document.getElementById("runAnalyzeBtn");
+  if (!inputEl || !runBtn) return;
+
+  function loadPreset(key) {
+    inputEl.value = JSON.stringify(PRESETS[key], null, 2);
+    presetBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === key)));
+  }
+
+  async function runAudit() {
+    runBtn.disabled = true;
+    runBtn.textContent = "Analyzing...";
+    try {
+      const parsed = JSON.parse(inputEl.value);
+      const resp = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ records: parsed })
+      });
+      const data = await resp.json();
+      const score = Number(data.max_risk_score || 0);
+      const cls = score >= 70 ? "risk-high" : score >= 35 ? "risk-mid" : "risk-low";
+
+      const scoreEl = document.getElementById("riskScore");
+      scoreEl.textContent = score + " / 100";
+      scoreEl.className = "score-num " + cls;
+
+      const verdictEl = document.getElementById("riskVerdict");
+      verdictEl.textContent = data.verdict || "UNKNOWN";
+      verdictEl.className = "score-verdict " + cls;
+
+      document.getElementById("outMerkle").textContent = (data.merkle_root || "").slice(0, 28) + "...";
+      document.getElementById("outSmooth").textContent = String(data.requests_needing_smoothing || 0) + " / " + String(data.requests_analyzed || 0);
+      document.getElementById("outCommits").textContent = (data.ci_commits_attested && data.ci_commits_attested.length)
+        ? data.ci_commits_attested.map((s) => s.slice(0, 10)).join(", ")
+        : "none (untagged)";
+      document.getElementById("outPii").textContent = String(data.pii_patterns_stripped_in_ram || 0);
+      document.getElementById("outZeroPii").textContent = String(Boolean(data.zero_pii_retained));
+      document.getElementById("outRec").textContent = data.recommendation || "";
+    } catch (err) {
+      document.getElementById("outRec").textContent = "Invalid JSON array input: " + err.message;
+    } finally {
+      runBtn.disabled = false;
+      runBtn.textContent = "Run zero-PII audit";
+    }
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      loadPreset(btn.dataset.preset);
+      runAudit();
+    });
+  });
+  runBtn.addEventListener("click", runAudit);
+
+  loadPreset("ci_burst");
+  runAudit();
+})();
+`;
 }
 
 function renderValidationPlanHtml(stripeUrl) {
@@ -1369,10 +1382,17 @@ function scheduleBg(ctx, promise) {
 // Cloudflare Worker Fetch Entrypoint
 // ---------------------------------------------------------------------------
 
+function makeResponse(isHead, body, status, headers) {
+  return new Response(isHead ? null : body, { status, headers });
+}
+
 export default {
   async fetch(request, env, _ctx) {
     const url = new URL(request.url);
     const stripeUrl = getStripeUrl(env);
+    const teamStripeUrl = getTeamStripeUrl(env);
+    const isHead = request.method === "HEAD";
+    const isRead = request.method === "GET" || isHead;
 
     console.log(
       JSON.stringify({
@@ -1382,83 +1402,88 @@ export default {
       })
     );
 
-    if (request.method === "GET" && url.pathname === "/robots.txt") {
-      return new Response(
-        "User-agent: *\nAllow: /\nSitemap: https://trace.wallstreetdebug.com/sitemap.xml\n",
-        {
-          status: 200,
-          headers: { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
-        }
+    if (isRead && url.pathname === "/app.js") {
+      return makeResponse(isHead, renderAppJs(), 200, {
+        ...SECURITY_HEADERS,
+        "Content-Type": "application/javascript; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+      });
+    }
+
+    if (isRead && url.pathname === "/robots.txt") {
+      return makeResponse(
+        isHead,
+        "User-agent: *\nAllow: /\nDisallow: /validation-48h\nSitemap: https://trace.wallstreetdebug.com/sitemap.xml\n",
+        200,
+        { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" }
       );
     }
 
-    if (request.method === "GET" && url.pathname === "/sitemap.xml") {
+    if (isRead && url.pathname === "/sitemap.xml") {
       const today = "2026-11-29";
       const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://trace.wallstreetdebug.com/</loc><lastmod>${today}</lastmod><priority>1.0</priority></url>
-  <url><loc>https://trace.wallstreetdebug.com/validation-48h</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>
   <url><loc>https://trace.wallstreetdebug.com/llms.txt</loc><lastmod>${today}</lastmod><priority>0.9</priority></url>
 </urlset>`;
-      return new Response(xml, {
-        status: 200,
-        headers: { ...SECURITY_HEADERS, "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+      return makeResponse(isHead, xml, 200, {
+        ...SECURITY_HEADERS,
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
       });
     }
 
-    if (request.method === "GET" && url.pathname === "/go/buy") {
-      const plan = url.searchParams.get("plan") || "default";
-      scheduleBg(_ctx, recordTelemetryEvent(env, "stripe_click", plan, request));
+    if (isRead && url.pathname === "/go/buy") {
+      const plan = (url.searchParams.get("plan") || "pro").toLowerCase();
+      const targetCheckout = plan === "team" ? teamStripeUrl : stripeUrl;
+      if (!isHead) {
+        scheduleBg(_ctx, recordTelemetryEvent(env, "stripe_click", plan, request));
+      }
       return new Response(null, {
         status: 302,
         headers: {
           ...SECURITY_HEADERS,
-          Location: stripeUrl,
+          Location: targetCheckout,
           "Cache-Control": "no-store",
         },
       });
     }
 
-    if (request.method === "GET" && url.pathname === "/api/metrics") {
+    if (isRead && url.pathname === "/api/metrics") {
       const days = Math.min(30, Math.max(1, Number(url.searchParams.get("days") || 7)));
       const summary = await readTelemetrySummary(env, days);
-      return new Response(JSON.stringify(summary), {
-        status: 200,
-        headers: {
-          ...SECURITY_HEADERS,
-          "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "no-store",
-        },
+      return makeResponse(isHead, JSON.stringify(summary), 200, {
+        ...SECURITY_HEADERS,
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
       });
     }
 
-    if (request.method === "GET" && url.pathname === "/llms.txt") {
-      scheduleBg(_ctx, recordTelemetryEvent(env, "llms_txt", null, request));
-      return new Response(renderLlmsTxt(stripeUrl), {
-        status: 200,
-        headers: {
-          ...SECURITY_HEADERS,
-          "Content-Type": "text/plain; charset=utf-8",
-          "Cache-Control": "public, max-age=300",
-        },
+    if (isRead && url.pathname === "/llms.txt") {
+      if (!isHead) {
+        scheduleBg(_ctx, recordTelemetryEvent(env, "llms_txt", null, request));
+      }
+      return makeResponse(isHead, renderLlmsTxt(stripeUrl, teamStripeUrl), 200, {
+        ...SECURITY_HEADERS,
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
       });
     }
 
-    if (request.method === "GET" && url.pathname === "/api/health") {
-      return new Response(
+    if (isRead && url.pathname === "/api/health") {
+      return makeResponse(
+        isHead,
         JSON.stringify({
           status: "ok",
           service: "cleantrace-edge",
-          version: "0.1.1",
+          version: "0.1.2",
           zero_pii_mode: true,
           telemetry_enabled: Boolean(env && env.ALPHA_TELEMETRY),
         }),
+        200,
         {
-          status: 200,
-          headers: {
-            ...SECURITY_HEADERS,
-            "Content-Type": "application/json; charset=utf-8",
-          },
+          ...SECURITY_HEADERS,
+          "Content-Type": "application/json; charset=utf-8",
         }
       );
     }
@@ -1492,33 +1517,27 @@ export default {
       }
     }
 
-    if (request.method === "GET" && url.pathname === "/validation-48h") {
-      return new Response(renderValidationPlanHtml(stripeUrl), {
-        status: 200,
-        headers: {
-          ...SECURITY_HEADERS,
-          "Content-Type": "text/html; charset=utf-8",
-        },
-      });
-    }
-
-    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
-      scheduleBg(_ctx, recordTelemetryEvent(env, "page_view", null, request));
-      return new Response(renderLandingHtml(stripeUrl), {
-        status: 200,
-        headers: {
-          ...SECURITY_HEADERS,
-          "Content-Type": "text/html; charset=utf-8",
-        },
-      });
-    }
-
-    return new Response(JSON.stringify({ error: "Not found" }), {
-      status: 404,
-      headers: {
+    if (isRead && url.pathname === "/validation-48h") {
+      return makeResponse(isHead, renderValidationPlanHtml(stripeUrl), 200, {
         ...SECURITY_HEADERS,
-        "Content-Type": "application/json; charset=utf-8",
-      },
+        "X-Robots-Tag": "noindex, nofollow",
+        "Content-Type": "text/html; charset=utf-8",
+      });
+    }
+
+    if (isRead && (url.pathname === "/" || url.pathname === "/index.html")) {
+      if (!isHead) {
+        scheduleBg(_ctx, recordTelemetryEvent(env, "page_view", null, request));
+      }
+      return makeResponse(isHead, renderLandingHtml(stripeUrl, teamStripeUrl), 200, {
+        ...SECURITY_HEADERS,
+        "Content-Type": "text/html; charset=utf-8",
+      });
+    }
+
+    return makeResponse(isHead, JSON.stringify({ error: "Not found" }), 404, {
+      ...SECURITY_HEADERS,
+      "Content-Type": "application/json; charset=utf-8",
     });
   },
 };

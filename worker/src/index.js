@@ -936,6 +936,16 @@ function renderLandingHtml(stripeUrl, teamStripeUrl) {
             <div id="outRec" class="rec-box">
               Click "Run zero-PII audit" to compute a live RFC 6962 Merkle root and anti-distillation risk score.
             </div>
+            <div id="funnelBox" class="rec-box" style="margin-top:0.85rem;border:1px solid #10b98155;background:#0b1512;">
+              <div style="font-weight:700;color:#f3f6fb;margin-bottom:0.35rem;">Get your 24h Trust &amp; Safety Appeal Pack + GitHub Actions CI Smoothing YAML</div>
+              <div style="font-size:0.85rem;color:#b7c4d6;margin-bottom:0.6rem;">Enter your work email to unlock the downloadable remediation kit for this audit — zero spam.</div>
+              <form id="leadForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <input id="leadEmail" type="email" required placeholder="cto@company.com" style="flex:1;min-width:190px;padding:0.5rem 0.7rem;border-radius:6px;border:1px solid #1e293b;background:#070a0f;color:#f3f6fb;font-size:0.9rem;" />
+                <button id="leadBtn" type="submit" class="btn-primary" style="padding:0.5rem 0.9rem;">Send Free Kit</button>
+              </form>
+              <div id="leadStatus" style="font-size:0.82rem;color:#10b981;margin-top:0.45rem;"></div>
+              <div style="font-size:0.8rem;color:#94a3b8;margin-top:0.55rem;">Need immediate 24h appeal templates &amp; continuous detector updates? <a href="/go/buy?plan=pro" rel="nofollow noopener noreferrer" style="color:#10b981;font-weight:600;">Start Pro ($29/mo)</a> &middot; <a href="/go/buy?plan=team" rel="nofollow noopener noreferrer" style="color:#38bdf8;font-weight:600;">Team Desk ($199/mo)</a></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1084,7 +1094,8 @@ $ cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json
                 <li>Cancel anytime via Stripe</li>
               </ul>
             </div>
-            <a class="btn-primary" href="/go/buy?plan=pro" data-checkout="${stripeUrl}" rel="noopener noreferrer">Start Pro Access ($29/mo)</a>
+            <a class="btn-primary" href="/go/buy?plan=pro" data-checkout="${stripeUrl}" rel="nofollow noopener noreferrer">Start Pro Access ($29/mo)</a>
+            <p style="font-size:0.78rem;color:#94a3b8;margin:0.55rem 0 0;">Billed via WallStreetDebug Stripe Checkout (Fabien Pierret) &middot; Instant access &middot; 1-click cancel.</p>
           </div>
 
           <div class="plan plan-emergency">
@@ -1100,7 +1111,8 @@ $ cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json
                 <li>Direct compliance &amp; integration guidance</li>
               </ul>
             </div>
-            <a class="btn-outline" href="/go/buy?plan=team" data-checkout="${teamStripeUrl}" rel="noopener noreferrer">Start Team Desk ($199/mo)</a>
+            <a class="btn-outline" href="/go/buy?plan=team" data-checkout="${teamStripeUrl}" rel="nofollow noopener noreferrer">Start Team Desk ($199/mo)</a>
+            <p style="font-size:0.78rem;color:#94a3b8;margin:0.55rem 0 0;">Billed via WallStreetDebug Stripe Checkout (Fabien Pierret) &middot; 5 seats included.</p>
           </div>
         </div>
       </div>
@@ -1164,17 +1176,22 @@ function renderAppJs() {
     presetBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === key)));
   }
 
-  async function runAudit() {
+  let lastAuditData = null;
+
+  async function runAudit(isAuto) {
     runBtn.disabled = true;
     runBtn.textContent = "Analyzing...";
     try {
       const parsed = JSON.parse(inputEl.value);
+      const headers = { "Content-Type": "application/json" };
+      if (isAuto) headers["X-CleanTrace-Auto"] = "1";
       const resp = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ records: parsed })
       });
       const data = await resp.json();
+      lastAuditData = data;
       const score = Number(data.max_risk_score || 0);
       const cls = score >= 70 ? "risk-high" : score >= 35 ? "risk-mid" : "risk-low";
 
@@ -1205,13 +1222,57 @@ function renderAppJs() {
   presetBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       loadPreset(btn.dataset.preset);
-      runAudit();
+      runAudit(false);
     });
   });
-  runBtn.addEventListener("click", runAudit);
+  runBtn.addEventListener("click", () => runAudit(false));
+
+  const leadForm = document.getElementById("leadForm");
+  if (leadForm) {
+    leadForm.addEventListener("submit", async (evt) => {
+      evt.preventDefault();
+      const emailEl = document.getElementById("leadEmail");
+      const btnEl = document.getElementById("leadBtn");
+      const statusEl = document.getElementById("leadStatus");
+      const email = (emailEl && emailEl.value || "").trim();
+      if (!email) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Preparing kit..."; }
+      try {
+        const resp = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            risk_score: lastAuditData ? lastAuditData.max_risk_score : null,
+            verdict: lastAuditData ? lastAuditData.verdict : null,
+            merkle_root: lastAuditData ? lastAuditData.merkle_root : null
+          })
+        });
+        const out = await resp.json();
+        if (resp.ok && out.ok) {
+          if (statusEl) statusEl.textContent = "Kit unlocked! Downloading cleantrace-24h-appeal-kit.json now.";
+          const blob = new Blob([JSON.stringify(out.kit || {}, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "cleantrace-24h-appeal-kit.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } else if (statusEl) {
+          statusEl.textContent = out.error || "Please enter a valid work email.";
+        }
+      } catch {
+        if (statusEl) statusEl.textContent = "Network error. Please retry.";
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Send Free Kit"; }
+      }
+    });
+  }
 
   loadPreset("ci_burst");
-  runAudit();
+  runAudit(true);
 })();
 `;
 }
@@ -1282,17 +1343,14 @@ function extractReferrerHost(request) {
 
 function isAutomatedChecker(request) {
   const ua = (request.headers.get("user-agent") || "").toLowerCase();
-  return (
-    ua.includes("cleantrace-verifier") ||
-    ua.includes("uptimerobot") ||
-    ua.includes("pingdom") ||
-    ua.includes("healthcheck")
-  );
+  if (!ua) return true;
+  return /(cleantrace-verifier|uptimerobot|pingdom|healthcheck|bot|crawler|spider|curl|wget|python-urllib|python-requests|httpx|aiohttp|headlesschrome|playwright|puppeteer|lighthouse|ahrefs|semrush|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|perplexitybot|oai-searchbot|anthropic-ai|ccbot|facebookexternalhit|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|whatsapp|bingpreview|googleother|google-inspectiontool|yandex|baiduspider|slurp|duckduckbot|applebot|amazonbot)/.test(ua);
 }
 
 async function recordTelemetryEvent(env, eventType, extraKey, request) {
   if (!env || !env.ALPHA_TELEMETRY) return;
-  if (isAutomatedChecker(request)) return;
+  const isBot = isAutomatedChecker(request);
+  if (isBot && eventType !== "llms_txt" && eventType !== "stripe_click") return;
   try {
     const today = new Date().toISOString().slice(0, 10);
     const key = `metrics:${TELEMETRY_PROJECT}:${today}`;
@@ -1306,6 +1364,8 @@ async function recordTelemetryEvent(env, eventType, extraKey, request) {
           llms_txt_fetches: 0,
           analyze_runs: 0,
           stripe_clicks: 0,
+          bot_stripe_clicks: 0,
+          leads_captured: 0,
           plans: {},
           referrers: {},
         };
@@ -1320,10 +1380,16 @@ async function recordTelemetryEvent(env, eventType, extraKey, request) {
       data.llms_txt_fetches = (data.llms_txt_fetches || 0) + 1;
     } else if (eventType === "analyze") {
       data.analyze_runs = (data.analyze_runs || 0) + 1;
+    } else if (eventType === "lead") {
+      data.leads_captured = (data.leads_captured || 0) + 1;
     } else if (eventType === "stripe_click") {
-      data.stripe_clicks = (data.stripe_clicks || 0) + 1;
-      const plan = String(extraKey || "default").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24) || "default";
-      data.plans[plan] = (data.plans[plan] || 0) + 1;
+      if (isBot) {
+        data.bot_stripe_clicks = (data.bot_stripe_clicks || 0) + 1;
+      } else {
+        data.stripe_clicks = (data.stripe_clicks || 0) + 1;
+        const plan = String(extraKey || "default").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24) || "default";
+        data.plans[plan] = (data.plans[plan] || 0) + 1;
+      }
     }
 
     await env.ALPHA_TELEMETRY.put(key, JSON.stringify(data), { expirationTtl: 60 * 60 * 24 * 45 });
@@ -1341,6 +1407,8 @@ async function readTelemetrySummary(env, days = 7) {
       llms_txt_fetches: 0,
       analyze_runs: 0,
       stripe_clicks: 0,
+      bot_stripe_clicks: 0,
+      leads_captured: 0,
     },
     plans: {},
     referrers: {},
@@ -1359,6 +1427,8 @@ async function readTelemetrySummary(env, days = 7) {
       summary.totals.llms_txt_fetches += Number(row.llms_txt_fetches || 0);
       summary.totals.analyze_runs += Number(row.analyze_runs || 0);
       summary.totals.stripe_clicks += Number(row.stripe_clicks || 0);
+      summary.totals.bot_stripe_clicks += Number(row.bot_stripe_clicks || 0);
+      summary.totals.leads_captured += Number(row.leads_captured || 0);
       for (const [k, v] of Object.entries(row.plans || {})) {
         summary.plans[k] = (summary.plans[k] || 0) + Number(v || 0);
       }
@@ -1413,7 +1483,7 @@ export default {
     if (isRead && url.pathname === "/robots.txt") {
       return makeResponse(
         isHead,
-        "User-agent: *\nAllow: /\nDisallow: /validation-48h\nSitemap: https://trace.wallstreetdebug.com/sitemap.xml\n",
+        "User-agent: *\nAllow: /\nDisallow: /go/\nDisallow: /validation-48h\nSitemap: https://trace.wallstreetdebug.com/sitemap.xml\n",
         200,
         { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" }
       );
@@ -1499,7 +1569,9 @@ export default {
           });
         }
         const report = await analyzeTrafficOnEdge(records);
-        scheduleBg(_ctx, recordTelemetryEvent(env, "analyze", null, request));
+        if (request.headers.get("X-CleanTrace-Auto") !== "1") {
+          scheduleBg(_ctx, recordTelemetryEvent(env, "analyze", null, request));
+        }
         return new Response(JSON.stringify(report), {
           status: 200,
           headers: {
@@ -1511,6 +1583,67 @@ export default {
       } catch (err) {
         console.error(JSON.stringify({ event: "analyze_error", error: String(err) }));
         return new Response(JSON.stringify({ error: "Invalid JSON payload" }), {
+          status: 400,
+          headers: { ...SECURITY_HEADERS, "Content-Type": "application/json; charset=utf-8" },
+        });
+      }
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/lead") {
+      try {
+        const body = await request.json();
+        const email = String((body && body.email) || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) {
+          return new Response(JSON.stringify({ ok: false, error: "Valid work email required." }), {
+            status: 400,
+            headers: { ...SECURITY_HEADERS, "Content-Type": "application/json; charset=utf-8" },
+          });
+        }
+        const today = new Date().toISOString().slice(0, 10);
+        if (env && env.ALPHA_TELEMETRY) {
+          const leadKey = `leads:${TELEMETRY_PROJECT}:${today}`;
+          const existing = await env.ALPHA_TELEMETRY.get(leadKey);
+          const list = existing ? JSON.parse(existing) : [];
+          if (!list.some((x) => x.email === email)) {
+            list.push({
+              email,
+              risk_score: body.risk_score ?? null,
+              verdict: body.verdict ?? null,
+              created_at: new Date().toISOString(),
+            });
+            await env.ALPHA_TELEMETRY.put(leadKey, JSON.stringify(list.slice(-200)), { expirationTtl: 60 * 60 * 24 * 90 });
+          }
+        }
+        scheduleBg(_ctx, recordTelemetryEvent(env, "lead", null, request));
+        const kit = {
+          product: "CleanTrace 24h Trust & Safety Appeal Kit",
+          generated_at: new Date().toISOString(),
+          audit_snapshot: {
+            risk_score: body.risk_score ?? null,
+            verdict: body.verdict ?? null,
+            merkle_root: body.merkle_root ?? null,
+          },
+          quick_start: [
+            "pip install git+https://github.com/fabien-pierret/cleantrace.git",
+            "cleantrace proxy --port 8787 --smoothing-ms 180-1400 --failover openai,gemini",
+            "cleantrace pack --db ./cleantrace_ledger.db --out ./appeal_24h",
+            "cleantrace verify ./appeal_24h/cleantrace_proof_bundle.json",
+          ],
+          github_actions_env: {
+            ANTHROPIC_BASE_URL: "http://127.0.0.1:8787",
+            CLEANTRACE_CI_SHA: "${{ github.sha }}",
+            CLEANTRACE_SMOOTHING_MIN_MS: "180",
+            CLEANTRACE_SMOOTHING_MAX_MS: "1400",
+          },
+          upgrade_pro_url: "https://trace.wallstreetdebug.com/go/buy?plan=pro",
+          upgrade_team_url: "https://trace.wallstreetdebug.com/go/buy?plan=team",
+        };
+        return new Response(JSON.stringify({ ok: true, kit }), {
+          status: 200,
+          headers: { ...SECURITY_HEADERS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      } catch {
+        return new Response(JSON.stringify({ ok: false, error: "Invalid JSON payload" }), {
           status: 400,
           headers: { ...SECURITY_HEADERS, "Content-Type": "application/json; charset=utf-8" },
         });
